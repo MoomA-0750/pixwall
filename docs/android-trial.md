@@ -102,7 +102,13 @@ cd android && ./gradlew :wear:assembleDebug   # wear/build/outputs/apk/debug/wea
 - 起こす: to-fu の画面のあるセッションで `emulator.exe -avd pixwall_watch -no-window -no-audio -no-snapshot -port 5570`
 - 入れて開く: `adb -s emulator-5570 install -r wear-debug.apk`、`adb -s emulator-5570 shell am start -n xyz.mooma0750.pixwall/xyz.mooma0750.pixwall.wear.MainActivity`
 - 画面が暗くなって止まらないように: `svc power stayon true`。充電中の画面が出るときは `dumpsys battery unplug`
-- スマホから送る: スマホと時計を組にし、両方に同じ鍵で署名した pixwall を入れる（Data Layer は同じ名前・同じ鍵のアプリの間でしか届かない）。スマホの設定画面で GIF を選んで「時計へ送る」を押す。時計の logcat に `received <名前>` が出て、時計の pixwall の一覧の一番上に出て選ばれる。to-fu の `pixwall_phone15`（スマホ）と `pixwall_watch` を組にする手順は `docs/decisions.md` の 2026-11-18。組にして「Sent.」までは出たが、to-fu の adb の窓口が止められ続けて、時計にはまだ届いていない（保留中）
+- スマホから送る: スマホと時計を組にし、両方に同じ鍵で署名した pixwall を入れる（Data Layer は同じ名前・同じ鍵のアプリの間でしか届かない）。スマホの設定画面で GIF を選んで「時計へ送る」を押す。時計の logcat に `received <名前>` が出て、時計の pixwall の一覧の一番上に出て選ばれる。to-fu の `pixwall_phone15`（スマホ）と `pixwall_watch` を組にする手順は `docs/decisions.md` の 2026-11-18。2026-11-23 に届くのを確かめた:
+  1. to-fu の画面のセッションで2台を起こす（`-port 5560`・`-port 5570`。to-fu-computer の `computer_launch_app`）
+  2. `adb -s emulator-5560 forward tcp:5601 tcp:5601`、`adb -s emulator-5570 reverse tcp:5601 tcp:5601`
+  3. スマホで `dumpsys activity service WearableService` の「Reachable Nodes」に `pixwall_watch` が出るまで待つ。出なければ、reverse を消して張り直し、時計で `am force-stop com.google.android.gms` を実行する（2026-11-23 は reverse が消えていて、張り直したらつながった）
+  4. スマホの設定画面を開き直すと「Send to watch」が出る。押すと「Sent.」と出る
+  5. 時計の logcat に `pixwall: received dot-64x64-30f.gif (2972 bytes)`、`run-as xyz.mooma0750.pixwall ls files/gifs` にそのファイル、`files/config.json` の `image` が `file:gifs/dot-64x64-30f.gif` になる
+  6. 使い終わったら `adb -s emulator-5570 emu kill`・`adb -s emulator-5560 emu kill`
 - GIF を足す（組にした環境が無いとき）: `adb push a.gif /data/local/tmp/` のあと `adb shell "run-as xyz.mooma0750.pixwall sh -c 'mkdir -p files/gifs && cp /data/local/tmp/a.gif files/gifs/'"`（デバッグ版だけ）
 - 設定を直接書く: 同じく run-as で `files/config.json` を置き換える（`image` は `asset:samples/…` か `file:gifs/…`）
 - ボタンを押す代わりに: デバッグ版は `am start -S -n …/.wear.MainActivity --ez install true` で開くと、読み込み次第「文字盤にする」と同じことをする。結果は `logcat -s pixwall:I` に `watch face: Active` などと出る

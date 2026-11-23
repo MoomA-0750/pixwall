@@ -28,6 +28,7 @@ pixwall の Android 版（壁紙）と Wear OS 版（時計の文字盤）の作
 
 ## 本人の判断待ち（phase-board の check に記録済み）
 - to-fu の adb が止められ続けて、組が切れる件: Unity を止められるようになるまで保留
+  - 2026-11-23 に確かめた: Unity のエディター（Unity.exe）は動いておらず、Unity Hub（ub-world-test を unibridge の daemon で開く設定）と unibridge.exe だけが動いていた。Kite の Pixel_10_Pro_Fold は自分の adb（5039）で動いている。試験は始めなかった。to-fu の画面のセッションでエミュレーターを起こす to-fu-computer の MCP がつながらず（30 秒で時間切れ）、確かめの途中で既定の 5037 に adb の窓口を1つ起こしてしまい、止めるのは許可されなかった
 - スマホから時計へ GIF を送る機能を、組にした環境で確かめる: 上の件の保留が解けるまで保留
 
 ## 触ってはいけないもの・注意

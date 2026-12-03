@@ -9,7 +9,6 @@ import android.content.IntentFilter
 import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Canvas
-import android.os.FileObserver
 import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
@@ -90,12 +89,8 @@ class PixwallWallpaperService : WallpaperService() {
             }
         }
 
-        // 設定画面は別のプロセスなので、config.json の入れ替えで気づく
-        private val configObserver = object : FileObserver(filesDir, MOVED_TO or CLOSE_WRITE) {
-            override fun onEvent(event: Int, path: String?) {
-                if (path == ConfigStore.FILE_NAME) handler.post { reloadConfig() }
-            }
-        }
+        // 設定画面は別のプロセスなので、config.json の入れ替えで気づく（見張りはエンジンの間で1つにする。ConfigWatcher を見る）
+        private val onConfigChanged: () -> Unit = { reloadConfig() }
 
         override fun onCreate(surfaceHolder: SurfaceHolder) {
             super.onCreate(surfaceHolder)
@@ -110,7 +105,7 @@ class PixwallWallpaperService : WallpaperService() {
                 },
             )
             registerComponentCallbacks(appearanceCallbacks)
-            configObserver.startWatching()
+            ConfigWatcher.add(this@PixwallWallpaperService, onConfigChanged)
             reloadConfig()
         }
 
@@ -118,7 +113,7 @@ class PixwallWallpaperService : WallpaperService() {
             handler.removeCallbacks(tick)
             handler.removeCallbacks(switchTick)
             handler.removeCallbacks(retryTick)
-            configObserver.stopWatching()
+            ConfigWatcher.remove(onConfigChanged)
             unregisterReceiver(powerReceiver)
             unregisterReceiver(timeReceiver)
             unregisterComponentCallbacks(appearanceCallbacks)

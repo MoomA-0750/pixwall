@@ -5,7 +5,7 @@ import xyz.mooma0750.pixwall.core.Config
 import java.io.File
 
 /**
- * `config.json` をアプリの領域（filesDir）に置く。設定画面（:settings のプロセス）が書き、壁紙（主のプロセス）が FileObserver で気づく
+ * `config.json` をアプリの領域（filesDir）に置く。設定画面（:settings のプロセス）が書き、壁紙（主のプロセス）が FileObserver で気づく（ConfigWatcher）
  */
 object ConfigStore {
     const val FILE_NAME = "config.json"

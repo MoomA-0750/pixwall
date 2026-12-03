@@ -1,9 +1,10 @@
-# 引き継ぎ（今の状態。2026-11-23）
+# 引き継ぎ（今の状態。2026-12-03）
 
 ## 目的
 pixwall の Android 版（壁紙）と Wear OS 版（時計の文字盤）の作業を進める。スマホから時計へ GIF を送る機能は、2026-11-23 に to-fu のエミュレーターの組で届くのを確かめた。
 
 ## できたこと（android ブランチ）
+- 884b5e3（2026-12-03）: 「自由に置く」を to-fu のエミュレーター（pixwall_phone15・pixwall_watch）で確かめた。スマホのつまみ・見本・ホーム画面・全画面の見本、時計の 10 刻みの選び方と文字盤が計算どおり。途中で、OS のプレビューを閉じるとホーム画面の壁紙が設定の変更に追いつかなくなる不具合を見つけて直した（見張りをプロセスに1つにする `ConfigWatcher`。`docs/decisions.md`）。版を 0.1.1（versionCode 2）にし、スマホ版（pixwall）と時計版（pixwall-wear）のリリース版を appshelf に載せた
 - 68931d0: Android で再起動の直後に画像が読めなくても、黒いまま残さず読み直す。2026-11-20 に Pixel 3 を 3 回再起動して確かめ、SPEC を【確定】にした
 - 2026-11-20: 選んだ画像をアプリの中（`files/images/`）に写して持つようにした（本人の案）。壁紙・見本・時計へ送るのは写しを読む。元が消えると設定画面に警告が出る。Pixel 3 で、選ぶ・元を消す・再起動・前の版からの移り方を確かめ、SPEC を【確定】にした
 - 8fc9f89: スマホの設定画面から、GIF を時計へ送る（Data Layer）。2026-11-23 に届くのを確かめ、SPEC を【確定】にした（手順は `docs/android-trial.md`）
@@ -12,14 +13,16 @@ pixwall の Android 版（壁紙）と Wear OS 版（時計の文字盤）の作
 - to-fu で、スマホのエミュレーター（pixwall_phone15）と時計のエミュレーター（pixwall_watch）を組にした。スマホに「Sent.」と出るところまでは確かめた
 
 ## 残っていること
-- 「自由に置く」を端末と Wear OS のエミュレーターで確かめる。時計の実機で GIF のコマの間合いを見る。設定画面のプレビューを実機で見る（Pixel 3 は検証用で、自由に使ってよい）
+- Pixel 3 で「自由に置く」と 0.1.1 の直しを確かめる（`docs/android-trial.md` の「自由に置く」）。2026-12-03 は Pixel 3 が USB につながっていなかった
+- 時計の実機で GIF のコマの間合いを見る（時計の実機は無い）
+- 小さな見た目の傷: 時計の文字盤で絵が画面を覆うとき（自由に置く・画面を埋める）、丸のふちの 1px に余白の色がにじむ（見本の GIF だと赤みの輪）。直すかは未定
 
 ## 次のセッションが最初にやること
-1. phase-board の確認一覧を見て、本人の返事が来ているものがあるか確かめる
-2. 残りの「自由に置く」の確かめ・時計の実機での確かめを、本人と相談して進める。to-fu のエミュレーターで時計へ送り直すときは、`docs/android-trial.md` の「時計へ送る」の手順（組が切れていたら reverse を張り直す）
+1. phase-board の確認一覧を見る。「Pixel 3 をつなぐ」が済んでいれば、`adb devices` で出るのを確かめる
+2. Pixel 3 に appshelf の 0.1.1（`android/app/build/outputs/apk/release/app-release.apk` と同じもの。debug 版と同じ鍵）を入れ、`docs/android-trial.md` の「自由に置く」をする。release 版は run-as が使えないので、設定は設定画面のつまみで変える
 
 ## 本人の判断待ち（phase-board の check に記録済み）
-- なし（2026-11-23 時点）
+- Pixel 3 をこの PC の USB につなぐ（物理の操作）
 
 ## 触ってはいけないもの・注意
 - Pixel 3: 本人はもう自分の端末として使っておらず、検証用。設定の変更・再起動は自由にしてよい（ロックをかけず有線でつないでいれば、再起動しても adb が戻る）。`am force-stop xyz.mooma0750.pixwall` は壁紙を外すので使わない。今は試しの GIF（元は消してある）を選んであり、設定画面に「元の画像が見つかりません」と出る
@@ -32,7 +35,7 @@ pixwall の Android 版（壁紙）と Wear OS 版（時計の文字盤）の作
 ## to-fu のエミュレーター
 - pixwall_phone15: android-35 の Play 版、pixel_8、RAM 3GB。Play にサインイン済み。Wear OS by Google で pixwall_watch と組にしてある。pixwall の debug 版と、見本の `/sdcard/Download/dot-64x64-30f.gif` が入っている
 - pixwall_watch: Wear OS 6。pixwall の時計の debug 版が入っている
-- 2台とも今は止まっている（2026-11-23 の試験のあと止めた）。AVD は残してある
+- 2台とも今は止まっている（2026-12-03 の試験のあと止めた）。AVD は残してある。起こし方・adb の補助は `docs/android-trial.md`。to-fu へは `ssh tofu`（PowerShell）と `scp` で APK を送る
 - pixwall_phone（android-36.1）: surfaceflinger が落ち続けて使えなかったので、本人の了承を得て消した
 - adb は SDK の `%LOCALAPPDATA%\Android\Sdk\platform-tools\adb.exe`（37）。sdkmanager・avdmanager を使うときは、`JAVA_HOME` に Android Studio の jbr を指す
 
